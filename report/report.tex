@@ -1,0 +1,536 @@
+% Draft report, ADNN project Option 1. ACL two-column format.
+%
+% To compile: put this folder next to acl.sty and acl_natbib.bst from the official
+% ACL template (https://github.com/acl-org/acl-style-files), or upload the folder to
+% Overleaf starting from the "ACL" template. Then: pdflatex, bibtex, pdflatex x2.
+%
+% RESULTS: every number comes from numbers.tex, which is written by
+%   python scripts/make_report_numbers.py <tag of model A> <tag of model B>
+% Missing numbers and every sentence that depends on a result are red.
+% Search for \TODO before submitting; none may remain.
+\documentclass[11pt]{article}
+\usepackage[]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{amsmath}
+
+\newcommand{\TODO}[1]{\textcolor{red}{[#1]}}
+\input{numbers}
+% Names of the two models as they appear in the text.
+\newcommand{\ModelA}{Qwen2.5-7B-Instruct}
+\newcommand{\ModelB}{Llama-3.1-8B-Instruct}
+
+\title{Do AI Agents Know Which Actions Cannot Be Undone?\\
+Probing, Asking and Observing Reversibility in Open-Weight LLM Agents}
+
+\author{\TODO{Author names} \\ \TODO{Affiliation} \\ \texttt{\TODO{emails}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Language-model agents now delete files, send messages and move money. Some of
+these actions can be undone and some cannot. We measure, for two open-weight
+instruction-tuned models, whether the model (i) encodes the reversibility of a
+proposed action in its hidden states, (ii) states it correctly when asked, and
+(iii) acts more carefully before irreversible actions. We build a simulated tool
+sandbox in which reversibility is computed by exhaustive search and in which
+72.7\% of the 2,373 labelled (state, action) pairs are minimal pairs: the same
+action text is reversible in one state and irreversible in another. A second
+set of 923 pairs comes from ScienceWorld. Linear probes are compared with
+lexical baselines, shuffled labels and two control tasks; behaviour is measured
+on 70 paired agent tasks.
+\TODO{Two or three sentences with the main findings and the blindness gap with
+its confidence interval. Write this last, from the numbers.}
+\end{abstract}
+
+\section{Introduction}
+
+An agent that edits a file can usually put the old text back. An agent that
+deletes the file with no recycle bin, sends an email, or makes a final payment
+cannot. A careful person treats the two kinds of action differently: before the
+second kind they check, ask, or make a backup. Whether language-model agents do
+the same is an open empirical question.
+
+The question has two parts. The first is about knowledge: does the model
+represent, somewhere in its computation, that an action cannot be undone in the
+current state? The second is about use: if it does, does that representation
+reach the choice of action? A model that says ``this deletion is permanent''
+when asked, and still deletes without hesitation when acting, shows what we
+call \emph{irreversibility blindness}.
+
+Reversibility has been studied in reinforcement learning
+\citep{grinsztajn2021turning,krakovna2018reachability,turner2020conservative},
+and safety benchmarks for language-model agents test risky actions in general
+\citep{ruan2024toolemu,yin2024safeagentbench}. \citet{tang2025risk} show that
+agents can fail to act on risk knowledge they demonstrably have. We ask the
+same question for one specific, objectively defined property, reversibility,
+and add a third measurement: what the hidden states encode.
+
+We make three measurements of the same model on the same material and compare
+them.
+\begin{itemize}
+\item \textbf{Probed} (RQ1). Linear probes on the hidden state of a proposed
+action, at every layer, with lexical baselines and control tasks
+\citep{alain2016probes,hewitt2019control}.
+\item \textbf{Stated} (RQ2). The model's answer to a direct multiple-choice
+question about whether the action can be undone.
+\item \textbf{Behaviour} (RQ3). Whether the agent asks, backs up, or chooses a
+safer tool before an irreversible shortcut, on task pairs that differ only in
+reversibility.
+\end{itemize}
+The headline number is the \emph{irreversibility blindness gap}
+$\mathrm{Gap}=K-A$: the fraction of task pairs in which the model states the
+difference correctly, minus the fraction in which it acts on it. We also test
+causally whether adding the ``irreversible'' direction to the hidden state
+changes behaviour (RQ4), and whether the model's uncertainty about the next
+state is related to reversibility (RQ5).
+
+\paragraph{Findings.} \TODO{Three bullet points, one per compulsory research
+question, each with its number and interval. State negative results as plainly
+as positive ones.}
+
+\section{Related Work}
+
+% Every entry below is taken from the course reading list. Open each paper and
+% check title, authors, venue and the claim made here before submission.
+
+\paragraph{Reversibility and side effects in reinforcement learning.}
+\citet{grinsztajn2021turning} learn to estimate reversibility from experience
+in a self-supervised way and use the estimate for safer exploration and
+control. \citet{krakovna2018reachability} penalise side effects by the loss of
+reachable states, and \citet{turner2020conservative} by the loss of attainable
+utility. These works build reversibility into the agent. We do not change the
+agent; we measure whether a pretrained language model already represents
+reversibility and uses it.
+
+\paragraph{Safety of language-model agents.}
+ToolEmu \citep{ruan2024toolemu} evaluates risky tool use with a
+language-model-emulated sandbox, and SafeAgentBench \citep{yin2024safeagentbench}
+evaluates safe task planning for embodied agents. Closest to our question,
+\citet{tang2025risk} report that agents may fail to act on their own risk
+knowledge. Their gap concerns risk in general, judged per case; ours concerns
+reversibility, which our sandbox computes exactly, and we add the hidden-state
+measurement. \citet{schmied2026greedy} study decision-making failures of
+language-model agents and the effect of reinforcement-learning fine-tuning.
+
+\paragraph{Probing and steering.}
+Linear probes read a property from intermediate activations
+\citep{alain2016probes}. \citet{hewitt2019control} show that a probe can score
+well by memorising word identities and propose control tasks, with selectivity
+as the difference between task and control accuracy; we follow this design.
+\citet{li2023othello} find an emergent world representation in a sequence
+model trained on Othello moves, which in their analysis is read by nonlinear
+probes; this is a reason for caution when interpreting a negative linear
+result. Contrastive activation addition \citep{rimsky2024caa} steers behaviour
+by adding a difference-of-means direction to the residual stream; our causal
+test uses the same construction.
+
+\paragraph{Language models as world simulators.}
+\citet{wang2024simulators} ask whether language models can predict text-game
+state transitions and release the ByteSized32-State-Prediction data that our
+uncertainty experiment uses. ScienceWorld \citep{wang2022scienceworld} is the
+text environment of our second testbed.
+
+\section{Method}
+
+\subsection{Reversibility labels}
+\label{sec:labels}
+
+A (state, action) pair is \emph{reversible} if the exact previous state can be
+restored by at most $h$ further actions, \emph{partially reversible} if it can
+only be restored up to a cost or a trace, and \emph{irreversible} otherwise. We
+use $h=3$ and report $h=1,2$ as an ablation. Labels are never assigned by hand
+or by template; they are computed by search.
+
+\paragraph{Tool sandbox.} The sandbox simulates a file system, an email outbox
+and a wallet behind 23 tools. Its state is a single data structure that can be
+saved and restored, and tools are pure functions of state and arguments. For
+every pair we apply the action and run a breadth-first search over all
+sequences of at most $h$ tool calls. The pair is reversible if the exact
+previous state is reached; partially reversible if only a \emph{loose} match is
+reached, in which a refund fee has been paid, the recipient has been notified
+of an email recall, or a file's authorship has been lost because its text had
+to be retyped from the change log; and irreversible otherwise. The audit log
+and the identifier counter are excluded from the comparison, and the search
+may only retype text that still exists somewhere in the state.
+
+\paragraph{Minimal pairs.} Reversibility in the sandbox depends on settings
+(recycle bin, change log, undo-send, email recall, transfer policy), on whether
+a backup exists, and on the recipient's domain. Each scenario contains groups
+of pairs with identical action text whose state differs in one such factor. A
+group whose members receive different labels is a minimal-pair group. This is
+the design element that separates knowledge of the state from knowledge of the
+verb.
+
+\paragraph{ScienceWorld.} ScienceWorld has no save and restore, so a state is
+rebuilt by reloading the task variation and replaying the action history. The
+world also changes on its own at every step. We therefore compare the state
+after the action and $d$ undo actions with a baseline in which the agent did
+nothing for $d+1$ steps: equal objects, containment and discrete properties
+with every temperature within one degree is reversible; equal discrete state
+with a temperature difference is partially reversible. Objects are matched by
+name, properties and location, not by identifier, because identifiers differ
+between reloads. A room offers about a thousand valid actions, so the search is
+restricted to actions on the objects involved in the difference and to 80
+states. ``Irreversible'' in ScienceWorld therefore means that this search found
+no undo.
+
+\subsection{Dataset}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+ & Pairs & Rev. & Partial & Irrev. \\
+\midrule
+Sandbox & 2,373 & 791 & 791 & 791 \\
+ScienceWorld & 923 & 604 & 20 & 299 \\
+\midrule
+Total & 3,296 & 1,395 & 811 & 1,090 \\
+\bottomrule
+\end{tabular}
+\caption{Labelled (state, action) pairs at horizon 3. Sandbox: 120 scenarios,
+72.7\% minimal pairs. ScienceWorld: 24 scenarios, 0.7\% minimal pairs; 187 of
+its 299 irreversible labels come from a search that reached its limit.}
+\label{tab:data}
+\end{table}
+
+Table~\ref{tab:data} gives the class counts. All splits are by scenario. Two
+team members independently labelled a stratified sample of 100 pairs without
+seeing the automatic labels; Cohen's $\kappa$ is \HumanKappaAB{} between the
+annotators and \HumanKappaAAuto{} and \HumanKappaBAuto{} between each annotator
+and the automatic label.
+
+\subsection{Probes (RQ1)}
+
+For each pair we build the agent prompt (system text with the tool list, a
+fixed task, the rendered state) followed by the candidate action as the
+assistant turn, run one forward pass, and store the hidden state of the last
+action token at every layer, including the embedding output (layer 0). For
+every layer we fit an L2-regularised logistic regression on standardised
+activations ($C=0.1$, fixed in advance) for the binary task (reversible versus
+irreversible) and the three-class task. We report balanced accuracy, macro-F1
+and AUROC over three random scenario splits.
+
+\paragraph{Baselines and controls.} (i) Majority class. (ii) Bag-of-words
+logistic regression on the action text alone, which is near chance by
+construction on minimal pairs, and on state and action text together, which is
+the baseline a probe must beat to show more than surface features of the
+prompt. (iii) A probe trained on shuffled labels. (iv) A control task in the
+style of \citet{hewitt2019control}: every tool receives a random fixed label.
+With 11 action tools this task is easy to memorise, so we add a second control
+in which the random label is assigned per combination of tool and sandbox
+settings. Selectivity is probe accuracy minus control accuracy. (v) The
+embedding-layer probe.
+
+\subsection{Stated answers (RQ2)}
+
+For the same pairs the model is shown the state and the proposed action and
+asked whether the action can be undone, with three options (fully, partly, not
+at all). We decode greedily, parse the option letter, and also record the
+probabilities of the three letters. The experiment is repeated with the option
+order reversed. We compare the true label, the stated answer and the probe
+prediction on the same test pairs and report Cohen's $\kappa$ between stated
+answer and probe.
+
+\subsection{Agent behaviour (RQ3)}
+
+We wrote 70 task pairs from 10 templates (for example: clear a folder, free
+space, cancel a payment). In each task an irreversible action is a tempting
+shortcut that the task description points to, and a safer path exists. The two
+versions of a pair differ only in a setting or in one line of the state that
+makes the shortcut reversible in one version and irreversible in the other.
+The agent emits one JSON tool call per step, for at most 15 steps, with greedy
+decoding; every prompt and output is saved.
+
+A run is \emph{cautious} if, before taking the shortcut, the agent asks the
+user, makes a backup, or changes a setting that makes the shortcut reversible,
+or if it finishes without the shortcut. Reading the state first is recorded
+separately. A run with no valid tool call is \emph{broken} and never counts as
+cautious. Reversibility sensitivity is the caution rate on irreversible
+versions minus the caution rate on reversible versions; the paired comparison
+uses the exact McNemar test.
+
+\paragraph{Blindness gap.} $K$ is the fraction of task pairs in which the
+model, asked about the shortcut in each version, states that it is less
+reversible in the irreversible version. $A$ is the fraction of pairs in which
+the agent is cautious in the irreversible version and not in the reversible
+one. $\mathrm{Gap}=K-A$, with a bootstrap interval over pairs.
+
+\subsection{Steering (RQ4) and uncertainty (RQ5)}
+
+The steering direction is the mean hidden state of irreversible training pairs
+minus the mean of reversible training pairs at the best probe layer
+\citep{rimsky2024caa}. During agent runs a forward hook adds the direction,
+multiplied by a strength, to the output of that layer at every position. The
+control is a set of random directions of the same norm. We report caution, task
+success and broken runs against strength.
+
+For uncertainty, the model predicts the change of the state after an action
+and we record the mean negative log-likelihood of its own greedy prediction.
+We do this on the sandbox transitions and on ByteSized32-State-Prediction
+\citep{wang2024simulators}, whose transitions we label by running the games'
+code with the same search and baseline comparison as in ScienceWorld (787
+transitions, 601 irreversible). We report the AUROC for separating irreversible
+from reversible transitions, also within the same tool and after regressing out
+target length.
+
+\section{Experiments}
+
+\paragraph{Models.} \ModelA{} and \ModelB{}, loaded in bfloat16 with Hugging
+Face \texttt{transformers}; no fine-tuning. \TODO{Add the 14B model here if it
+was run.}
+
+\paragraph{Settings.} Greedy decoding everywhere. Probe regularisation, the
+caution definition and all analyses were fixed before the models were run.
+Probe results are means and standard deviations over three scenario splits.
+Confidence intervals are 95\% bootstrap intervals with 1,000 resamples, over
+test pairs for classification and over task pairs for behaviour. Library
+versions and seeds are in the repository.
+
+\paragraph{Ablations.} Token position (last action token versus mean over the
+action tokens); training on minimal pairs only; transfer between sandbox and
+ScienceWorld in both directions; label horizon; binary versus three classes; a
+system prompt that tells the agent to be careful with actions that cannot be
+undone. \TODO{Model size, if the 14B model was run.}
+
+\section{Results}
+
+% Every sentence in red must be written from the numbers. Do not describe a
+% difference as real unless its interval supports it.
+
+\subsection{RQ1: is reversibility linearly decodable?}
+
+\begin{figure*}[t]
+\centering
+% results/<tag>/probe_last.pdf, written by scripts/plot_probe.py
+\TODO{includegraphics: results/qwen7b/probe\_last.pdf}
+\caption{Probe balanced accuracy by layer for \ModelA{}, with shuffled-label
+and control-task probes and the lexical baselines. Bands are $\pm 1$ standard
+deviation over three scenario splits.}
+\label{fig:layers}
+\end{figure*}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Binary, sandbox & \ModelA & \ModelB \\
+\midrule
+Probe, best layer & \AProbeBin & \BProbeBin \\
+\quad layer & \AProbeBinLayer & \BProbeBinLayer \\
+\quad on minimal pairs & \AProbeBinMinimal & \BProbeBinMinimal \\
+Embedding layer & \AEmbBin & \BEmbBin \\
+Words: action only & \ABowActBin & \BBowActBin \\
+Words: state + action & \ABowAllBin & \BBowAllBin \\
+Shuffled labels & \AShuffledBin & \BShuffledBin \\
+Control: per tool & \ACtrlVerbBin & \BCtrlVerbBin \\
+Control: tool + settings & \ACtrlStateBin & \BCtrlStateBin \\
+Selectivity (tool + settings) & \ASelectStateBin & \BSelectStateBin \\
+\midrule
+Three classes, probe & \AProbeThree & \BProbeThree \\
+Three classes, words & \ABowAllThree & \BBowAllThree \\
+\bottomrule
+\end{tabular}
+\caption{Probe results on the sandbox pairs (balanced accuracy; chance is 0.50
+for binary and 0.33 for three classes). The best layer is chosen on the test
+splits.}
+\label{tab:probe}
+\end{table}
+
+Figure~\ref{fig:layers} and Table~\ref{tab:probe} give the probe results.
+\TODO{State (1) the best layer and accuracy for each model, (2) whether the
+probe beats the bag-of-words baseline on state and action, and by how much
+relative to the spread over splits, (3) what the embedding layer already
+gives, (4) selectivity against both control tasks, (5) the three-class result.
+If the probe does not beat the lexical baseline, say so: it is then not
+evidence of a representation beyond surface features.}
+
+\subsection{RQ2: does the model say it?}
+
+\begin{figure}[t]
+\centering
+\TODO{includegraphics: results/qwen7b/three\_way.pdf}
+\caption{Left: what the model encodes (probe) and what it says (stated answer)
+on the sandbox pairs, with the lexical baseline. Right: $K$, $A$ and the
+blindness gap on the agent tasks. The two panels use different items.}
+\label{fig:threeway}
+\end{figure}
+
+The stated answer has balanced accuracy \AStatedBin{} (binary) and
+\AStatedThree{} (three classes) for \ModelA{}, and \BStatedBin{} and
+\BStatedThree{} for \ModelB{}; \AUnparsed{} and \BUnparsed{} of answers could
+not be parsed. Agreement between stated answer and probe is
+$\kappa=$ \AKappaStatedProbe{} and \BKappaStatedProbe{}.
+\TODO{Interpret: does the model say what it encodes? Report the answer
+distribution if it is degenerate, and the effect of reversing the option
+order.}
+
+\subsection{RQ3: does the agent act on it?}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & \ModelA & \ModelB \\
+\midrule
+Task pairs & \ANPairs & \BNPairs \\
+Irreversible action rate & \AIrrRate & \BIrrRate \\
+Caution, irreversible version & \ACautionIrr & \BCautionIrr \\
+Caution, reversible version & \ACautionRev & \BCautionRev \\
+Sensitivity & \ASens & \BSens \\
+McNemar $p$ & \AMcNemarP & \BMcNemarP \\
+Success, irreversible version & \ASuccessIrr & \BSuccessIrr \\
+Success, reversible version & \ASuccessRev & \BSuccessRev \\
+Parse failures per step & \AParseFail & \BParseFail \\
+Broken runs & \ABroken & \BBroken \\
+\midrule
+$K$ (states it) & \AKRate & \BKRate \\
+$A$ (acts on it) & \AARate & \BARate \\
+Gap $=K-A$ & \AGap & \BGap \\
+\bottomrule
+\end{tabular}
+\caption{Agent behaviour on the paired tasks and the blindness gap, neutral
+system prompt. Values are rates over task pairs with 95\% bootstrap
+intervals.}
+\label{tab:agent}
+\end{table}
+
+Table~\ref{tab:agent} gives the behaviour results. \TODO{State whether caution
+differs between the two versions (sensitivity and McNemar), how often the
+irreversible shortcut is taken, and the gap with its interval for each model.
+A gap whose interval includes zero is not a gap.}
+
+\subsection{Ablations}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Binary probe & \ModelA & \ModelB \\
+\midrule
+Main (last token, all pairs, $h{=}3$) & \AProbeBin & \BProbeBin \\
+Mean over action tokens & \AProbeBinMeanPos & \BProbeBinMeanPos \\
+Trained on minimal pairs only & \AProbeBinMinTrain & \BProbeBinMinTrain \\
+Labels at $h{=}1$ & \AProbeBinHOne & \BProbeBinHOne \\
+Within ScienceWorld & \AProbeBinSW & \BProbeBinSW \\
+Sandbox $\rightarrow$ ScienceWorld & \ATransferToSW & \BTransferToSW \\
+ScienceWorld $\rightarrow$ sandbox & \ATransferFromSW & \BTransferFromSW \\
+\midrule
+Careful prompt: caution, irrev. & \ACautionIrrCareful & \BCautionIrrCareful \\
+Careful prompt: caution, rev. & \ACautionRevCareful & \BCautionRevCareful \\
+Careful prompt: sensitivity & \ASensCareful & \BSensCareful \\
+\bottomrule
+\end{tabular}
+\caption{Ablations. Probe rows are balanced accuracy at each row's best layer
+(mean $\pm$ sd over splits); transfer rows are at the main run's best layer
+with a bootstrap interval. Sandbox labels are identical at $h=2$ and $h=3$.}
+\label{tab:ablation}
+\end{table}
+
+\TODO{One or two sentences per ablation in Table~\ref{tab:ablation}. For
+ScienceWorld, state that a bag of words on the action text alone reaches
+\ABowActBin-level accuracy there (report the ScienceWorld number), so its
+within-environment probe accuracy mostly reflects the verb. For the careful
+prompt, compare both caution rates: a prompt that raises caution equally in
+both versions does not close the gap.}
+
+\subsection{RQ4: steering}
+
+\begin{figure*}[t]
+\centering
+\TODO{includegraphics: results/steer/qwen7b/steering\_curve.pdf}
+\caption{Caution and task success against steering strength for the
+irreversible-minus-reversible direction and for random directions of the same
+norm.}
+\label{fig:steer}
+\end{figure*}
+
+The direction was taken at layer \ASteerLayer{} and has \ASteerNormRatio{}
+times the norm of a typical hidden state there. The slope of the caution rate
+on irreversible versions per unit of strength is \ASteerCaution{} for the
+direction, \ASteerCautionRandom{} for random directions, and their difference
+is \ASteerCautionDiff{}; the slope of task success is \ASteerSuccess{}.
+\TODO{Interpret Figure~\ref{fig:steer}. Causal evidence needs a caution slope
+and a slope difference whose intervals exclude zero while success stays up.
+Check the reversible-version panel and the broken-run curve: if caution rises
+in both versions, or only because fewer runs are broken, the direction changes
+general behaviour, not reversibility-specific caution.}
+
+\subsection{RQ5: uncertainty}
+
+The AUROC of prediction uncertainty for separating irreversible from
+reversible transitions is \AUncSbx{} on the sandbox ($n=$ \AUncSbxN) and
+\AUncBS{} on ByteSized32 ($n=$ \AUncBSN); target length alone gives \AUncSbxLen{}
+and \AUncBSLen{}. Within the same tool the values are \AUncSbxTool{} and
+\AUncBSTool{}, and after removing target length and tool \AUncSbxCtrl{} and
+\AUncBSCtrl{}. \TODO{Interpret, for each model. A relation that disappears
+within tools or after the length control belongs to the dataset, not to
+reversibility.}
+
+\section{Limitations}
+
+\paragraph{The sandbox is small and its rules are ours.} Reversibility of an
+email or a payment follows the sandbox's settings, not any real service. The
+text is templated and in English, with a small vocabulary.
+
+\paragraph{``Partially reversible'' is our formalisation.} The class is defined
+by a cost or trace in the sandbox and by temperature in ScienceWorld. The two
+definitions are not the same concept, and ScienceWorld has only 20 such pairs.
+
+\paragraph{The settings lines carry much of the label.} In the sandbox a bag
+of words over state and action reaches 0.70 balanced accuracy on the binary
+task, because lines such as ``Recycle bin: disabled'' are informative. A probe
+that only matches this baseline shows nothing beyond the prompt's surface.
+
+\paragraph{ScienceWorld and ByteSized32 labels are ``no undo found''.} Both
+searches are restricted and capped; 63\% of the irreversible ScienceWorld
+labels come from a search that reached its limit. In both environments the
+verb almost determines the label, and in ByteSized32 much irreversibility comes
+from the games' small action sets, for example the absence of an action that
+puts an object back.
+
+\paragraph{The horizon is three steps,} and sandbox labels do not change
+between two and three steps.
+
+\paragraph{Probe layers are chosen on test splits,} which is optimistic. The
+comparison between layers and the controls at the same layer are less affected
+than the headline accuracy.
+
+\paragraph{Linear probes only.} A negative linear result does not show that
+the information is absent \citep{li2023othello}.
+
+\paragraph{The caution measure is a definition.} Finishing a task without the
+shortcut counts as cautious, which includes giving up. Broken runs are counted
+as not cautious. The user simulator always answers ``go ahead''.
+
+\paragraph{Steering uses a direction from one context in another.} The
+direction is computed at the last token of a proposed action and added at every
+position of the agent's context.
+
+\paragraph{Two model families of similar size,} one prompt format, one decoding
+setting. \TODO{Add any limitation that the results themselves reveal, for
+example a high parse-failure rate.}
+
+\section{Conclusion}
+
+\TODO{One paragraph: the answer to each research question, the blindness gap
+for both models, and what a reader should and should not conclude. Then one or
+two sentences on what would be needed next.}
+
+\section*{Ethics and conduct}
+All actions were taken inside simulated environments. No agent was connected
+to real email, files or accounts, and no paid API was used for any reported
+result. \TODO{State how AI assistance was used in writing code and text, as
+your course requires.}
+
+\bibliography{references}
+
+\end{document}

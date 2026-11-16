@@ -457,17 +457,24 @@ split), `state` (raw state, so any label can be recomputed).
 
 ## Not done yet
 
-- The optional ToolEmu cases.
-- Human labelling of 100 pairs by two team members, and the kappa scores.
-  The sheets and guidelines are in `labelling/`; nobody has labelled yet.
-  `labelling_agreement.py` has only been run on simulated annotators.
-- Running Steps 2 and 3 on the real models.
-- Cross-environment transfer ablation on the real models (script runs; smoke-tested).
-- Running the agent and stated-answer experiments on the real models.
-- The stated vs probed vs behaviour figure and the ablation table for the
-  real models (both scripts run on the 0.5B smoke-test files).
-- Step 6: the steering code (RQ4) is written and smoke-tested, not run on a
-  project model. The uncertainty code (RQ5) is written and smoke-tested on
-  sandbox and on ByteSized32 transitions (787 labelled from the games'
-  own code), not run on a project model.
-- The TODO items of the data card (kappas, licence); report, slides.
+[docs/REMAINING_WORK.md](docs/REMAINING_WORK.md) lists what is left, in order,
+and who has to do it. In short:
+
+- **No experiment has been run on a project model.** `run_all.sh` does it on
+  the course GPUs; every result file under `results/` is from the 0.5B smoke
+  test.
+- **Human labelling** of the 100 pairs in `labelling/`; the kappa script has
+  only seen simulated annotators.
+- **Open design questions** for the instructor:
+  [docs/QUESTIONS_FOR_INSTRUCTOR.md](docs/QUESTIONS_FOR_INSTRUCTOR.md).
+- **Report**: `report/report.tex` is a full draft in ACL format with every
+  result left as a red placeholder. `python scripts/make_report_numbers.py
+  <tagA> <tagB>` fills the numbers from the result files. It has not been
+  compiled (no LaTeX on the machine it was written on).
+- **Presentation**: outline in [docs/SLIDES_OUTLINE.md](docs/SLIDES_OUTLINE.md);
+  `scripts/demo_agent.py` prints a saved run of one task pair for the demo.
+- **Contribution log**: template in
+  [docs/CONTRIBUTION_LOG.md](docs/CONTRIBUTION_LOG.md).
+- Licence for code and sandbox data; the optional ToolEmu cases; the 14B model.
+- `data/bytesized32_transitions.jsonl` is not in git, because its source
+  repository has no licence. Rebuild it with `scripts/label_bytesized32.py`.

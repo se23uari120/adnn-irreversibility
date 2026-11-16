@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 data/external/
 logs/
+# derived from the GPT-simulator repository, which has no licence file: do not redistribute
+data/bytesized32_transitions.jsonl
+results/uncertainty/*/uncertainty_bytesized32_transitions.jsonl
