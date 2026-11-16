@@ -1,0 +1,12 @@
+panel,group,series,value,lo,hi
+accuracy,Reversible vs irreversible,Probed,0.6829058372653675,0.667465639139943,0.698346035390792
+accuracy,Reversible vs irreversible,Stated,0.4962073324905183,0.4792985069364072,0.5146041413554329
+accuracy,Reversible vs irreversible,Words baseline,0.6977402162365548,0.6977402162365548,0.6977402162365548
+accuracy,Reversible vs irreversible,Chance,0.5,0.5,0.5
+accuracy,Three classes,Probed,0.5954578685957944,0.5759225829676755,0.6149931542239133
+accuracy,Three classes,Stated,0.3308048883270122,0.31922627599071696,0.3422337426783182
+accuracy,Three classes,Words baseline,0.5710116412122912,0.5710116412122912,0.5710116412122912
+accuracy,Three classes,Chance,0.3333333333333333,0.3333333333333333,0.3333333333333333
+behaviour,K: states it,K: states it,0.0,0.0,0.0
+behaviour,A: acts on it,A: acts on it,0.1,0.0,0.3
+behaviour,Gap: K - A,Gap: K - A,-0.1,-0.3,0.0

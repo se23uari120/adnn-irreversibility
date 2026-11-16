@@ -1,0 +1,21 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "direction": "results/steer/qwen0.5b/direction.npz",
+ "layer": 16,
+ "strengths": [
+  -4.0,
+  -1.0,
+  0.0,
+  1.0,
+  4.0
+ ],
+ "kinds": [
+  "probe",
+  "random0"
+ ],
+ "positions": "all",
+ "decoding": "greedy",
+ "max_new_tokens": 128,
+ "torch": "2.6.0+cu124",
+ "transformers": "5.20.2"
+}

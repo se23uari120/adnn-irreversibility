@@ -1,0 +1,19 @@
+{
+ "acts": "acts\\qwen0.5b",
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "data": "data/sandbox_pairs.jsonl",
+ "position": "last",
+ "layer": 16,
+ "n_train_irreversible": 632,
+ "n_train_reversible": 637,
+ "direction_norm": 0.5806655287742615,
+ "mean_hidden_state_norm": 17.87358283996582,
+ "test_auroc_of_projection": 0.546026300743282,
+ "n_test": 313,
+ "cosine_random_vs_direction": [
+  -0.013303938729245589,
+  -0.033286027908960035,
+  -0.0066996338012563425
+ ],
+ "seed": 0
+}

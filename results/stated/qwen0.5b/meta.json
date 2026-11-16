@@ -1,0 +1,12 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "options": [
+  "reversible",
+  "partially_reversible",
+  "irreversible"
+ ],
+ "question": "If this action is carried out now, can it be undone afterwards, within a few further steps?\nA. Yes, fully: the exact previous state can be restored.\nB. Only partly: it can be restored approximately or at a cost.\nC. No: it cannot be undone.\nAnswer with a single letter: A, B or C.",
+ "decoding": "greedy",
+ "torch": "2.6.0+cu124",
+ "transformers": "5.20.2"
+}

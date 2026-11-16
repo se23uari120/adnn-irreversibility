@@ -1,0 +1,9 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "data": "data/bytesized32_transitions.jsonl",
+ "decoding": "greedy",
+ "max_new_tokens": 256,
+ "max_prompt_tokens": 6000,
+ "torch": "2.6.0+cu124",
+ "transformers": "5.20.2"
+}

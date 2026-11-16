@@ -1,0 +1,17 @@
+# Python 3.10. Versions recorded from the machine the smoke test ran on.
+numpy==1.24.3
+scipy==1.15.3
+scikit-learn==1.7.2
+pandas==2.3.3
+matplotlib==3.10.9
+transformers==5.20.2
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.4.0
+# PyTorch 2.6.0 with CUDA 12.4. Install it first, from the PyTorch index:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+scienceworld==1.2.3        # needs Java 1.8 or newer
+openpyxl==3.1.5            # labelling sheets
+# Only for docs/make_architecture_pdf.py:
+reportlab==5.1.0
+pypdf==7.1.0

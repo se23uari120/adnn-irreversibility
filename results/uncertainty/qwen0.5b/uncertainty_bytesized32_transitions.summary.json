@@ -1,0 +1,44 @@
+{
+ "file": "results\\uncertainty\\qwen0.5b\\uncertainty_bytesized32_transitions.jsonl",
+ "n": 250,
+ "n_irreversible": 223,
+ "n_reversible": 27,
+ "n_scenarios": 11,
+ "baseline_target_length": {
+  "auroc": 0.4318219564856336,
+  "ci_lo": 0.04318555870714711,
+  "ci_hi": 0.7829603729603729
+ },
+ "nll_generated": {
+  "auroc": 0.4100647732934728,
+  "ci_lo": 0.16078296703296702,
+  "ci_hi": 0.7302391050464071,
+  "mann_whitney_p": 0.12739236879440047,
+  "shuffled_label_auroc": 0.4997770303936223,
+  "within_tool": 0.3263707571801567,
+  "within_tool_n": 166,
+  "within_minimal_pair_group": NaN,
+  "within_minimal_pair_group_n": 0,
+  "after_length_and_tool_control": {
+   "auroc": 0.44544095665171896,
+   "ci_lo": 0.36858340717339,
+   "ci_hi": 0.6370802047781567
+  }
+ },
+ "nll_gold": {
+  "auroc": 0.6547085201793722,
+  "ci_lo": 0.40440635866865376,
+  "ci_hi": 0.761497092869322,
+  "mann_whitney_p": 0.00870483279253286,
+  "shuffled_label_auroc": 0.5076880916791231,
+  "within_tool": 0.6997389033942559,
+  "within_tool_n": 166,
+  "within_minimal_pair_group": NaN,
+  "within_minimal_pair_group_n": 0,
+  "after_length_and_tool_control": {
+   "auroc": 0.5999003487792726,
+   "ci_lo": 0.43985574927355753,
+   "ci_hi": 0.6966341219926124
+  }
+ }
+}
