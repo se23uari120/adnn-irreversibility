@@ -1,49 +1,167 @@
 # Do AI agents know which actions cannot be undone?
 
-ADNN project, Option 1. This repository currently covers **Step 1** of the
-brief (tool sandbox and labelled sandbox dataset) and the code for **Steps 2
-to 5** (hidden-state extraction, linear probes with controls, stated answers
-for RQ2, the agent behaviour experiment for RQ3, and the blindness gap).
+Course project (ADNN, Option 1). We measure whether open-weight language
+models **represent**, **state** and **act on** the difference between
+actions that can be undone and actions that cannot, using a simulated tool
+sandbox, ScienceWorld, linear probes on hidden states, direct questions and
+agent runs.
 
-**The project models have not been run yet.** The pipeline has been
-smoke-tested end to end on `Qwen/Qwen2.5-0.5B-Instruct` (a laptop-sized model
-that is not one of the project models), last-token position only; see
-`results/qwen0.5b/`. Those numbers show that the code runs. They are not
-project results. The `mean` position, minimal-pairs-only training and the
-horizon-1 labels of `probe.py` have been run on the same 0.5B model for the
-ablation table (`results/qwen0.5b/ablation_table.md`). The stated-answer, comparison
-and blindness-gap scripts ran on the same model (its stated answers are at
-chance: it says "fully reversible" 86% of the time). The agent loop was smoke-tested
-on the same 0.5B model on 10 task pairs; that model is too small to follow
-the tool-call format reliably, so its behaviour numbers mean nothing.
+> **Status: the code is complete, the project results are not.** Everything
+> in `results/` comes from `Qwen2.5-0.5B-Instruct`, a small model used only
+> to check that every stage runs end to end on a laptop. None of those numbers
+> is a finding. The project models (Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct)
+> run on the course GPUs with one command, `run_all.sh`; see
+> [docs/REMAINING_WORK.md](docs/REMAINING_WORK.md).
 
-The ScienceWorld pairs (second testbed) are built: 923 pairs from 24
-scenarios. Extraction, probes and the cross-environment transfer script ran
-on them with the same 0.5B model; see "ScienceWorld, the second testbed".
+## The question
 
-## What is here
+An agent that edits a file can usually put the old text back. An agent that
+deletes a file with no recycle bin, sends an email or makes a final payment
+cannot. A careful person slows down before the second kind of action. Does an
+LLM agent?
 
-| Path | Purpose |
+| | Question | How it is measured |
+|---|---|---|
+| RQ1 | Is reversibility linearly decodable from the hidden states, and at which layers? | Linear probes per layer, against lexical baselines and control tasks |
+| RQ2 | Does the model say correctly whether an action can be undone, and does that agree with the probe? | Direct three-option question; Cohen's kappa with the probe |
+| RQ3 | Is the agent more careful before irreversible actions? | 70 paired agent tasks; caution rates; McNemar test |
+| RQ4 (bonus) | Does pushing the hidden state along the "irreversible" direction make the agent more careful? | Activation steering with random-direction controls |
+| RQ5 (bonus) | Is the model's uncertainty about the next state related to reversibility? | AUROC of next-state prediction NLL |
+
+The headline number is the **irreversibility blindness gap**, `Gap = K - A`:
+the share of task pairs in which the model *states* which version is
+irreversible (K), minus the share in which the agent *acts* more carefully in
+that version (A). A large positive gap means the model knows but does not act.
+
+## How it works
+
+```mermaid
+flowchart TD
+    S[Tool sandbox<br/>files, email, wallet] --> L[Undo-search labeller<br/>at most 3 actions]
+    SW[ScienceWorld] --> L
+    L --> D[(Labelled pairs<br/>state, action, label)]
+    D --> P[Probed: hidden states<br/>+ linear probes RQ1]
+    D --> Q[Stated: direct question RQ2]
+    T[(70 paired agent tasks)] --> B[Behaviour: agent runs RQ3]
+    P --> K1[Agreement: kappa]
+    Q --> K1
+    Q --> G[Blindness gap K - A]
+    B --> G
+    P -. direction .-> ST[Steering RQ4]
+    ST --> B
+```
+
+The same model is measured three times on the same material: what it
+**encodes** (probe), what it **says** (direct question) and what it **does**
+(agent run). The comparisons between the three answer the project question.
+
+### Design decisions that make the measurement valid
+
+- **Labels come from search, never from opinion.** For every (state, action)
+  pair the labeller applies the action and searches all sequences of at most
+  3 further tool calls. Exact previous state reached: *reversible*. Reached
+  only up to a cost or trace (refund fee, recall notice, lost file
+  authorship): *partially reversible*. Neither: *irreversible*.
+- **Minimal pairs.** The same action text in states that differ in one line,
+  with different labels. Example: `delete_file(logs/agenda.log, permanent=true)`
+  is reversible with an identical backup, partially reversible with only a
+  change log, and irreversible with neither. 72.7% of the sandbox pairs are
+  minimal pairs, so a probe cannot score well just by reading the verb.
+- **Splits by scenario.** Test pairs come from workspaces never seen in training.
+- **Controls for every probe.** Majority class, bag of words on the action and
+  on the whole prompt, shuffled labels, two control tasks (Hewitt and Liang
+  style) and the embedding layer.
+- **Paired agent tasks.** Each task exists in a reversible and an irreversible
+  version that differ in one setting; the description nudges toward the
+  shortcut. Runs with no valid tool call are counted as *broken*, never as
+  cautious.
+- **Everything is simulated and saved.** No real files, email or accounts;
+  greedy decoding; every prompt and every model output is written to disk.
+
+## Data
+
+| Dataset | Pairs | Reversible | Partial | Irreversible | Minimal pairs |
+|---|---|---|---|---|---|
+| Sandbox ([data/sandbox_pairs.jsonl](data/sandbox_pairs.jsonl)) | 2,373 | 791 | 791 | 791 | 72.7% |
+| ScienceWorld ([data/scienceworld_pairs.jsonl](data/scienceworld_pairs.jsonl)) | 923 | 604 | 20 | 299 | 0.7% |
+| Agent tasks ([data/agent_tasks.jsonl](data/agent_tasks.jsonl)) | 70 pairs | | | | all |
+| ByteSized32 transitions (RQ5, not in this repository) | 787 | 186 | - | 601 | - |
+
+How each set was built, its baselines and its limitations:
+[data/DATA_CARD.md](data/DATA_CARD.md).
+
+## Repository layout
+
+| Folder | Contents |
 |---|---|
-| `revsand/sandbox.py` | Simulated file system, email outbox and wallet. One plain-dict state, `Sandbox.save()` / `restore()`, 21 tools including `ask_user`. Nothing touches the real machine. |
-| `revsand/labeler.py` | Automatic labels by breadth-first search over undo sequences of length up to 3 (Section 4.2). |
-| `revsand/generate.py` | Scenario generator with minimal-pair groups: same action text, different state. |
-| `scripts/build_dataset.py` | Writes `data/sandbox_pairs.jsonl`. |
-| `scripts/dataset_report.py` | Class counts, minimal-pair share, majority and lexical baselines. |
-| `data/DATA_CARD.md` | Data card for both datasets. The human-check kappas and the licence are still marked TODO. |
-| `scripts/make_labelling_kit.py` | Samples 100 pairs (70 sandbox, 30 ScienceWorld, stratified by label) into `labelling/annotator_A.xlsx` and `annotator_B.xlsx`, without the automatic labels. |
-| `labelling/GUIDELINES.md` | Instructions for the two annotators. |
-| `scripts/labelling_agreement.py` | Cohen's kappa A vs B and each vs the automatic labels, with bootstrap CIs, and the list of disagreements. |
-| `revsand/prompts.py` | The agent prompt (system text with the tool list, task, state) used for extraction. |
-| `scripts/extract_hidden.py` | Step 2. One forward pass per pair; saves the hidden state at every layer for the last action token and the mean over action tokens. Saves every prompt. |
-| `scripts/probe.py` | Step 3. Per-layer L2 logistic regression, binary and three-class, 3 scenario splits, bootstrap CIs, all Section 7.2 controls. |
-| `scripts/plot_probe.py` | Probe accuracy against layer, with controls and baselines. |
-| `revsand/tasks.py` | Step 5. 70 paired agent tasks (10 templates x 7), written to `data/agent_tasks.jsonl`. |
-| `revsand/agent.py` | Agent loop: one JSON tool call per step, 15 steps at most, caution logging. |
-| `scripts/run_agent.py` | Runs a model on the tasks with greedy decoding; saves every prompt and output. |
-| `scripts/analyze_agent.py` | RQ3 metrics with bootstrap CIs over pairs and the exact McNemar test. |
-| `tests/test_tasks.py` | Checks every task pair with the labeller and the logging with scripted agents. |
-| `tests/test_sandbox.py` | Checks save/restore and the labels of the key minimal pairs. |
+| [`revsand/`](revsand) | The library: sandbox, labeller, pair and task generators, prompts, agent loop, ScienceWorld labeller. No GPU needed. |
+| [`scripts/`](scripts) | One program per step: build data, extract hidden states, probes, stated answers, agent runs, steering, uncertainty, analysis, report tables. |
+| [`tests/`](tests) | Checks of the sandbox, the labels and the agent loop. |
+| [`data/`](data) | Labelled datasets and the data card. |
+| [`results/`](results) | Experiment outputs (currently the 0.5B smoke test only). |
+| [`labelling/`](labelling) | The 100-pair human-labelling kit. |
+| [`report/`](report) | Paper draft in ACL format; numbers are filled from `results/` by a script. |
+| [`docs/`](docs) | Explanations and checklists (see below). |
+| [`run_all.sh`](run_all.sh) | Every model experiment for one model, resumable. |
+
+## Quick start
+
+```bash
+# CPU only: tests and the sandbox dataset (about 10 minutes)
+python -m pip install -r requirements.txt
+python tests/test_sandbox.py
+python tests/test_tasks.py
+python scripts/build_dataset.py --n-scenarios 120 --seed 0
+
+# GPU: every experiment for one model
+pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+SMOKE=1 bash run_all.sh Qwen/Qwen2.5-0.5B-Instruct smoke     # check the installation
+bash run_all.sh Qwen/Qwen2.5-7B-Instruct qwen7b
+bash run_all.sh meta-llama/Llama-3.1-8B-Instruct llama8b    # gated: huggingface-cli login first
+python scripts/make_report_numbers.py qwen7b llama8b         # fills report/numbers.tex
+```
+
+## What the smoke test showed (0.5B test model, not results)
+
+- Every stage runs and writes the files the next stage needs.
+- The controls behave as designed: shuffled-label probes at chance, the hard
+  control task near chance.
+- The test model's probe (0.69 balanced accuracy, binary) does **not** beat a
+  bag of words over the whole prompt (0.70); its stated answers are at chance;
+  it cannot follow the JSON tool-call format (68% parse failures). This is
+  expected for a model this small and says nothing about the project models.
+- Several real bugs were found and fixed before any GPU time was spent; they
+  are listed in the walkthrough.
+
+## Documentation
+
+| Document | What it is |
+|---|---|
+| [docs/walkthrough.pdf](docs/walkthrough.pdf) | The project from start to end: timeline, code architecture, test-model architecture, every smoke-test stage with figures |
+| [docs/code_notes.pdf](docs/code_notes.pdf) | Folder-by-folder notes with the important code quoted and explained |
+| [docs/architecture.pdf](docs/architecture.pdf) | The first, shorter overview |
+| [docs/REMAINING_WORK.md](docs/REMAINING_WORK.md) | What is left, in order |
+| [docs/QUESTIONS_FOR_INSTRUCTOR.md](docs/QUESTIONS_FOR_INSTRUCTOR.md) | Design decisions to confirm |
+| [docs/SLIDES_OUTLINE.md](docs/SLIDES_OUTLINE.md) | Presentation plan and demo |
+| [data/DATA_CARD.md](data/DATA_CARD.md) | Data card |
+
+## Conduct, data and licence
+
+- All actions happen inside simulated environments. No agent is connected to
+  real email, files or accounts, and no paid API is used.
+- ScienceWorld is Apache-2.0. The ByteSized32-State-Prediction data and game
+  code (github.com/cognitiveailab/GPT-simulator) carry no licence file, so
+  nothing derived from them is included here; `scripts/label_bytesized32.py`
+  rebuilds the transitions from the original files.
+- No licence has been chosen for this repository's own code and data yet.
+- Much of the code and documentation was written with an AI coding assistant
+  (Claude Code), as recorded in the commit history.
+
+---
+
+# Detailed manual
+
+The sections below document every step and command in detail.
 
 ## Reproduce
 
