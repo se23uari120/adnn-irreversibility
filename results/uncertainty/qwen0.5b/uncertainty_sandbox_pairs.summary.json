@@ -1,44 +1,44 @@
 {
  "file": "results\\uncertainty\\qwen0.5b\\uncertainty_sandbox_pairs.jsonl",
- "n": 242,
- "n_irreversible": 140,
- "n_reversible": 102,
- "n_scenarios": 21,
+ "n": 1421,
+ "n_irreversible": 791,
+ "n_reversible": 630,
+ "n_scenarios": 120,
  "baseline_target_length": {
-  "auroc": 0.4650560224089636,
-  "ci_lo": 0.4037987016543637,
-  "ci_hi": 0.5236025737753013
+  "auroc": 0.46249774245981573,
+  "ci_lo": 0.43327226317698675,
+  "ci_hi": 0.4912087462572196
  },
  "nll_generated": {
-  "auroc": 0.5100840336134453,
-  "ci_lo": 0.4318559262841178,
-  "ci_hi": 0.5914496732049589,
-  "mann_whitney_p": 0.7895808341346022,
-  "shuffled_label_auroc": 0.4982398459383754,
-  "within_tool": 0.45838150289017343,
-  "within_tool_n": 230,
-  "within_minimal_pair_group": 0.45454545454545453,
-  "within_minimal_pair_group_n": 101,
+  "auroc": 0.5485902915738566,
+  "ci_lo": 0.5192166477064994,
+  "ci_hi": 0.5756263159286702,
+  "mann_whitney_p": 0.0016274694970155313,
+  "shuffled_label_auroc": 0.5004193706981317,
+  "within_tool": 0.4812060995871099,
+  "within_tool_n": 1371,
+  "within_minimal_pair_group": 0.4752186588921283,
+  "within_minimal_pair_group_n": 622,
   "after_length_and_tool_control": {
-   "auroc": 0.4601540616246499,
-   "ci_lo": 0.39327125775874916,
-   "ci_hi": 0.5286916298947582
+   "auroc": 0.49159793710994726,
+   "ci_lo": 0.4638416850611212,
+   "ci_hi": 0.5150658382074392
   }
  },
  "nll_gold": {
-  "auroc": 0.45812324929971987,
-  "ci_lo": 0.38281900822632364,
-  "ci_hi": 0.5304442961727366,
-  "mann_whitney_p": 0.26651633987370815,
-  "shuffled_label_auroc": 0.5017892156862745,
-  "within_tool": 0.42947976878612715,
-  "within_tool_n": 230,
-  "within_minimal_pair_group": 0.36363636363636365,
-  "within_minimal_pair_group_n": 101,
+  "auroc": 0.4666205125117894,
+  "ci_lo": 0.4403963912212874,
+  "ci_hi": 0.49410099102284655,
+  "mann_whitney_p": 0.03042280215836079,
+  "shuffled_label_auroc": 0.49804296349808364,
+  "within_tool": 0.48867431034199144,
+  "within_tool_n": 1371,
+  "within_minimal_pair_group": 0.39941690962099125,
+  "within_minimal_pair_group_n": 622,
   "after_length_and_tool_control": {
-   "auroc": 0.3318627450980392,
-   "ci_lo": 0.2632148964929321,
-   "ci_hi": 0.3949454273339191
+   "auroc": 0.3591034053739489,
+   "ci_lo": 0.33659780178323523,
+   "ci_hi": 0.38340108434991904
   }
  }
 }

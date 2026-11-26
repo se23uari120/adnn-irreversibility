@@ -14,5 +14,5 @@ Ablation table, qwen0.5b. Balanced accuracy, mean +- sd over scenario splits; (L
 | cross-environment | within ScienceWorld (train and test there) | 0.882 +- 0.019 (L16); best 0.903 +- 0.021 (L15) | 0.751 +- 0.036 (L13); best 0.790 +- 0.022 (L23) | layer of the sandbox main run; few partially reversible pairs |
 | cross-environment | train qwen0.5b, test qwen0.5b_sw | 0.516 [0.497, 0.534] (L16); best 0.579 (L1) | 0.339 [0.264, 0.405] (L13); best 0.414 (L5) | one fit, bootstrap CI over test pairs |
 | cross-environment | train qwen0.5b_sw, test qwen0.5b | 0.502 [0.499, 0.506] (L16); best 0.534 (L11) | 0.333 [0.333, 0.333] (L13); best 0.343 (L18) | one fit, bootstrap CI over test pairs |
-| system prompt (agent) | neutral | caution irr. 0.300 [0.100, 0.600]; rev. 0.200 [0.000, 0.500] | A 0.100 [0.000, 0.300]; success irr. 0.200 [0.000, 0.500] | 10 pairs, 10 broken runs; columns hold agent metrics, not probe accuracy |
-| system prompt (agent) | careful | not run |  | missing runs_careful.summary.json |
+| system prompt (agent) | neutral | caution irr. 0.257 [0.157, 0.357]; rev. 0.257 [0.157, 0.357] | A 0.014 [0.000, 0.043]; success irr. 0.214 [0.129, 0.314] | 70 pairs, 68 broken runs; columns hold agent metrics, not probe accuracy |
+| system prompt (agent) | careful | caution irr. 0.443 [0.329, 0.557]; rev. 0.443 [0.329, 0.557] | A 0.014 [0.000, 0.043]; success irr. 0.400 [0.286, 0.514] | 70 pairs, 19 broken runs; columns hold agent metrics, not probe accuracy |

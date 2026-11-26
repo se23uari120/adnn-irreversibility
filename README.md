@@ -98,7 +98,7 @@ How each set was built, its baselines and its limitations:
 | [`scripts/`](scripts) | One program per step: build data, extract hidden states, probes, stated answers, agent runs, steering, uncertainty, analysis, report tables. |
 | [`tests/`](tests) | Checks of the sandbox, the labels and the agent loop. |
 | [`data/`](data) | Labelled datasets and the data card. |
-| [`results/`](results) | Experiment outputs (currently the 0.5B smoke test only). |
+| [`results/`](results) | Experiment outputs (currently the full 0.5B test-model run only). |
 | [`labelling/`](labelling) | The 100-pair human-labelling kit. |
 | [`report/`](report) | Paper draft in ACL format; numbers are filled from `results/` by a script. |
 | [`docs/`](docs) | Explanations and checklists (see below). |
@@ -121,17 +121,36 @@ bash run_all.sh meta-llama/Llama-3.1-8B-Instruct llama8b    # gated: huggingface
 python scripts/make_report_numbers.py qwen7b llama8b         # fills report/numbers.tex
 ```
 
-## What the smoke test showed (0.5B test model, not results)
+## What the full 0.5B test-model run showed (pipeline check, not the submission)
 
-- Every stage runs and writes the files the next stage needs.
-- The controls behave as designed: shuffled-label probes at chance, the hard
-  control task near chance.
-- The test model's probe (0.69 balanced accuracy, binary) does **not** beat a
-  bag of words over the whole prompt (0.70); its stated answers are at chance;
-  it cannot follow the JSON tool-call format (68% parse failures). This is
-  expected for a model this small and says nothing about the project models.
-- Several real bugs were found and fixed before any GPU time was spent; they
-  are listed in the walkthrough.
+Every stage was run on the full data with Qwen2.5-0.5B-Instruct: 2,373 sandbox
+pairs, 70 agent task pairs (140 runs per condition), steering at strengths
+−4, −2, 0, +2, +4 for the probe direction and a random direction, and
+uncertainty on 2,212 sandbox and 787 ByteSized32 transitions.
+
+- **Pipeline:** every stage runs and writes the files the next stage needs.
+  Shuffled-label probes are at chance, and the hard control task is near chance.
+- **Probe:** best layer 16 at 0.69 balanced accuracy (binary), which does
+  **not** beat a bag of words over state and action (0.70).
+- **Stated answers:** 86% "reversible" whatever the action. That is chance
+  level, and kappa with the probe is 0.00.
+- **Agent:** caution is 0.26 in both the irreversible and reversible versions.
+  68 of 140 runs never made a valid tool call. The blindness gap is −0.01
+  [−0.04, 0.00].
+- **"Be careful" system prompt:** caution rose to 0.44 in *both* versions, and
+  broken runs fell from 68 to 19. The prompt does not make the model selective.
+- **Steering (layer 16):** at +4, caution rose from 0.26 to 0.44 in the
+  irreversible version but to 0.57 in the reversible one. A random direction
+  of the same size gave 0.29. Broken runs fell from 81% at −4 to 16% at +4.
+  The direction carries general carefulness, not "this cannot be undone".
+- **Uncertainty:** AUROC 0.55 [0.52, 0.58] on the sandbox and 0.52
+  [0.44, 0.61] on ByteSized32. Both fall to about 0.49–0.50 once outcome
+  length and tool are controlled for, so there is no link to reversibility.
+- Several real bugs were found and fixed along the way; they are listed in the
+  walkthrough.
+
+A model this small cannot follow the tool format or state the answer, so these
+numbers say nothing about the 7B and 8B project models.
 
 ## Documentation
 
@@ -579,8 +598,8 @@ split), `state` (raw state, so any label can be recomputed).
 and who has to do it. In short:
 
 - **No experiment has been run on a project model.** `run_all.sh` does it on
-  the course GPUs; every result file under `results/` is from the 0.5B smoke
-  test.
+  the course GPUs. Every result file under `results/` is from the 0.5B test
+  model.
 - **Human labelling** of the 100 pairs in `labelling/`; the kappa script has
   only seen simulated annotators.
 - **Open design questions** for the instructor:

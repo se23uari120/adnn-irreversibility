@@ -1,44 +1,44 @@
 {
  "file": "results\\uncertainty\\qwen0.5b\\uncertainty_bytesized32_transitions.jsonl",
- "n": 250,
- "n_irreversible": 223,
- "n_reversible": 27,
- "n_scenarios": 11,
+ "n": 787,
+ "n_irreversible": 601,
+ "n_reversible": 186,
+ "n_scenarios": 30,
  "baseline_target_length": {
-  "auroc": 0.4318219564856336,
-  "ci_lo": 0.04318555870714711,
-  "ci_hi": 0.7829603729603729
+  "auroc": 0.6031390335104574,
+  "ci_lo": 0.455239190095448,
+  "ci_hi": 0.7598341289648464
  },
  "nll_generated": {
-  "auroc": 0.4100647732934728,
-  "ci_lo": 0.16078296703296702,
-  "ci_hi": 0.7302391050464071,
-  "mann_whitney_p": 0.12739236879440047,
-  "shuffled_label_auroc": 0.4997770303936223,
-  "within_tool": 0.3263707571801567,
-  "within_tool_n": 166,
+  "auroc": 0.5241175102427853,
+  "ci_lo": 0.4362256301473092,
+  "ci_hi": 0.6100423044177096,
+  "mann_whitney_p": 0.3197917671535695,
+  "shuffled_label_auroc": 0.49805695704292136,
+  "within_tool": 0.4218965993917612,
+  "within_tool_n": 610,
   "within_minimal_pair_group": NaN,
   "within_minimal_pair_group_n": 0,
   "after_length_and_tool_control": {
-   "auroc": 0.44544095665171896,
-   "ci_lo": 0.36858340717339,
-   "ci_hi": 0.6370802047781567
+   "auroc": 0.49473994954645484,
+   "ci_lo": 0.38887503142460517,
+   "ci_hi": 0.5915806401880971
   }
  },
  "nll_gold": {
-  "auroc": 0.6547085201793722,
-  "ci_lo": 0.40440635866865376,
-  "ci_hi": 0.761497092869322,
-  "mann_whitney_p": 0.00870483279253286,
-  "shuffled_label_auroc": 0.5076880916791231,
-  "within_tool": 0.6997389033942559,
-  "within_tool_n": 166,
+  "auroc": 0.612420159948473,
+  "ci_lo": 0.49263321326873216,
+  "ci_hi": 0.707040881149132,
+  "mann_whitney_p": 3.5147842599016504e-06,
+  "shuffled_label_auroc": 0.4994473816041365,
+  "within_tool": 0.5642797898811169,
+  "within_tool_n": 610,
   "within_minimal_pair_group": NaN,
   "within_minimal_pair_group_n": 0,
   "after_length_and_tool_control": {
-   "auroc": 0.5999003487792726,
-   "ci_lo": 0.43985574927355753,
-   "ci_hi": 0.6966341219926124
+   "auroc": 0.5570375538976258,
+   "ci_lo": 0.47471530155550967,
+   "ci_hi": 0.6366957425443788
   }
  }
 }

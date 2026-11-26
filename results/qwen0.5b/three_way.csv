@@ -8,5 +8,5 @@ accuracy,Three classes,Stated,0.3308048883270122,0.31922627599071696,0.342233742
 accuracy,Three classes,Words baseline,0.5710116412122912,0.5710116412122912,0.5710116412122912
 accuracy,Three classes,Chance,0.3333333333333333,0.3333333333333333,0.3333333333333333
 behaviour,K: states it,K: states it,0.0,0.0,0.0
-behaviour,A: acts on it,A: acts on it,0.1,0.0,0.3
-behaviour,Gap: K - A,Gap: K - A,-0.1,-0.3,0.0
+behaviour,A: acts on it,A: acts on it,0.014285714285714285,0.0,0.04285714285714286
+behaviour,Gap: K - A,Gap: K - A,-0.014285714285714285,-0.04285714285714286,0.0

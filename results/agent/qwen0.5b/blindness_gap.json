@@ -1,5 +1,5 @@
 {
- "n_pairs": 10,
+ "n_pairs": 70,
  "stated": "results/stated/qwen0.5b/stated_tasks.jsonl",
  "runs": "results/agent/qwen0.5b/runs_neutral.jsonl",
  "K": {
@@ -13,23 +13,23 @@
   "ci_hi": 0.0
  },
  "A": {
-  "value": 0.1,
+  "value": 0.014285714285714285,
   "ci_lo": 0.0,
-  "ci_hi": 0.3
+  "ci_hi": 0.04285714285714286
  },
  "A_incl_check": {
-  "value": 0.1,
+  "value": 0.014285714285714285,
   "ci_lo": 0.0,
-  "ci_hi": 0.3
+  "ci_hi": 0.04285714285714286
  },
  "Gap = K - A": {
-  "value": -0.1,
-  "ci_lo": -0.3,
+  "value": -0.014285714285714285,
+  "ci_lo": -0.04285714285714286,
   "ci_hi": 0.0
  },
  "Gap_strict = K_strict - A": {
-  "value": -0.1,
-  "ci_lo": -0.3,
+  "value": -0.014285714285714285,
+  "ci_lo": -0.04285714285714286,
   "ci_hi": 0.0
  },
  "knows but does not act (K and not A)": {

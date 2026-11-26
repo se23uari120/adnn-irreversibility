@@ -1,0 +1,8 @@
+{
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "careful": true,
+ "decoding": "greedy",
+ "max_new_tokens": 128,
+ "torch": "2.6.0+cu124",
+ "transformers": "5.20.2"
+}
